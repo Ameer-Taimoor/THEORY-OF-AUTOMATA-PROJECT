@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DNA String Matcher — Symbolic DNA Computing Simulator</title>
+
+  <!-- Google Fonts: Orbitron (display) + JetBrains Mono (DNA) + Outfit (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=JetBrains+Mono:wght@300;400;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!--  AMBIENT BACKGROUND: floating base particles                   -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <div class="bg-particles" id="bgParticles"></div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!--  HERO SECTION                                                   -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <header class="hero">
+    <!-- Live DNA helix canvas -->
+    <canvas id="helixCanvas" class="helix-canvas"></canvas>
+
+    <div class="hero-content">
+      <div class="hero-badge">Theory of Automata · Course Project</div>
+      <h1 class="hero-title">
+        <span class="title-dna">DNA</span>
+        <span class="title-main">String Matcher</span>
+      </h1>
+      <p class="hero-sub">A Symbolic DNA Computing Simulator</p>
+      <p class="hero-authors">
+        <span class="author-chip">Ameer Taimoor <em>520470</em></span>
+        <span class="author-chip">Fazal Hadi <em>534654</em></span>
+      </p>
+      <a href="#simulator" class="cta-btn">
+        <span>Launch Simulator</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 5v14M5 12l7 7 7-7"/>
+        </svg>
+      </a>
+    </div>
+
+    <!-- Scrolling DNA ticker -->
+    <div class="dna-ticker">
+      <div class="ticker-track" id="tickerTrack"></div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!--  PIPELINE OVERVIEW                                              -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <section class="pipeline-overview">
+    <h2 class="section-title">Five-Step Computational Pipeline</h2>
+    <p class="section-sub">Adleman's DNA computing model — simulated symbolically</p>
+
+    <div class="pipeline-steps">
+      <div class="pipe-step" data-step="1">
+        <div class="pipe-icon">🔬</div>
+        <div class="pipe-num">01</div>
+        <h3>Encode CNF</h3>
+        <p>Map Boolean literals to unique Watson-Crick DNA strand tokens</p>
+      </div>
+      <div class="pipe-arrow">⟶</div>
+      <div class="pipe-step" data-step="2">
+        <div class="pipe-icon">🌡️</div>
+        <div class="pipe-num">02</div>
+        <h3>Mix & Anneal</h3>
+        <p>Strands hybridize via complementary base-pair binding</p>
+      </div>
+      <div class="pipe-arrow">⟶</div>
+      <div class="pipe-step" data-step="3">
+        <div class="pipe-icon">🧲</div>
+        <div class="pipe-num">03</div>
+        <h3>Selection</h3>
+        <p>Filter strands not satisfying every clause — multi-threaded</p>
+      </div>
+      <div class="pipe-arrow">⟶</div>
+      <div class="pipe-step" data-step="4">
+        <div class="pipe-icon">🔁</div>
+        <div class="pipe-num">04</div>
+        <h3>Amplification</h3>
+        <p>PCR simulation replicates surviving strands exponentially</p>
+      </div>
+      <div class="pipe-arrow">⟶</div>
+      <div class="pipe-step" data-step="5">
+        <div class="pipe-icon">🔭</div>
+        <div class="pipe-num">05</div>
+        <h3>Detection</h3>
+        <p>Read and verify satisfying assignments from the final pool</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!--  MAIN SIMULATOR                                                 -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <main class="simulator-section" id="simulator">
+
+    <!-- ── LEFT PANEL: CNF Formula Builder ── -->
+    <aside class="panel panel-left">
+      <div class="panel-header">
+        <span class="panel-icon">📋</span>
+        <h2>CNF Formula Builder</h2>
+      </div>
+
+      <div class="formula-display" id="formulaDisplay">
+        <span class="formula-placeholder">Add clauses to build your formula…</span>
+      </div>
+
+      <div class="clauses-list" id="clausesList"></div>
+
+      <!-- Add Clause -->
+      <div class="add-clause-block">
+        <div class="add-clause-header">
+          <span>Add Clause</span>
+          <div class="var-count-row">
+            <label>Variables in formula:</label>
+            <input type="number" id="numVarsInput" min="1" max="20" value="3" class="num-input" />
+          </div>
+        </div>
+
+        <div class="literal-builder" id="literalBuilder"></div>
+
+        <div class="clause-controls">
+          <button class="btn btn-secondary" id="addLiteralBtn">＋ Literal</button>
+          <button class="btn btn-primary" id="addClauseBtn">Add Clause</button>
+        </div>
+      </div>
+
+      <!-- Preset formulas -->
+      <div class="presets-block">
+        <div class="presets-label">Quick Presets</div>
+        <div class="presets-row">
+          <button class="preset-btn" data-preset="sat3">3-Var SAT</button>
+          <button class="preset-btn" data-preset="unsat">UNSAT</button>
+          <button class="preset-btn" data-preset="sat5">5-Var SAT</button>
+          <button class="preset-btn" data-preset="hard">Hard SAT</button>
+        </div>
+      </div>
+
+      <div class="mode-row">
+        <label>Execution Mode:</label>
+        <select id="modeSelect" class="mode-select">
+          <option value="auto">Auto (≤20 vars = Full, else Sample)</option>
+          <option value="full">Full Enumeration</option>
+          <option value="sample">Random Sampling</option>
+        </select>
+      </div>
+
+      <button class="btn btn-run" id="runBtn" disabled>
+        <span class="run-icon">▶</span>
+        Run Simulation
+      </button>
+
+      <button class="btn btn-clear" id="clearBtn">✕ Clear All</button>
+    </aside>
+
+    <!-- ── RIGHT PANEL: Simulation Output ── -->
+    <section class="panel panel-right">
+
+      <!-- Pipeline progress bar -->
+      <div class="pipeline-progress" id="pipelineProgress">
+        <div class="progress-step" data-step="1">
+          <div class="progress-dot"></div>
+          <span>Encode</span>
+        </div>
+        <div class="progress-line"></div>
+        <div class="progress-step" data-step="2">
+          <div class="progress-dot"></div>
+          <span>Anneal</span>
+        </div>
+        <div class="progress-line"></div>
+        <div class="progress-step" data-step="3">
+          <div class="progress-dot"></div>
+          <span>Select</span>
+        </div>
+        <div class="progress-line"></div>
+        <div class="progress-step" data-step="4">
+          <div class="progress-dot"></div>
+          <span>Amplify</span>
+        </div>
+        <div class="progress-line"></div>
+        <div class="progress-step" data-step="5">
+          <div class="progress-dot"></div>
+          <span>Detect</span>
+        </div>
+      </div>
+
+      <!-- Idle state -->
+      <div class="idle-state" id="idleState">
+        <canvas id="idleHelix" width="220" height="220"></canvas>
+        <p>Build a CNF formula and click <strong>Run Simulation</strong></p>
+      </div>
+
+      <!-- Output log -->
+      <div class="output-log hidden" id="outputLog">
+
+        <!-- Encoding table -->
+        <div class="log-card" id="cardEncoding">
+          <div class="card-header">
+            <span class="step-badge s1">Step 1</span>
+            <h3>🔬 DNA Encoding</h3>
+          </div>
+          <div class="card-body" id="encodingTable"></div>
+        </div>
+
+        <!-- Pool visualiser -->
+        <div class="log-card" id="cardPool">
+          <div class="card-header">
+            <span class="step-badge s2">Step 2</span>
+            <h3>🌡️ Strand Pool — Mix & Anneal</h3>
+          </div>
+          <div class="card-body">
+            <div class="pool-stats" id="poolStats"></div>
+            <canvas id="poolCanvas" class="pool-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Selection -->
+        <div class="log-card" id="cardSelection">
+          <div class="card-header">
+            <span class="step-badge s3">Step 3</span>
+            <h3>🧲 Selection</h3>
+          </div>
+          <div class="card-body" id="selectionBody"></div>
+        </div>
+
+        <!-- Amplification -->
+        <div class="log-card" id="cardAmplify">
+          <div class="card-header">
+            <span class="step-badge s4">Step 4</span>
+            <h3>🔁 Amplification (PCR)</h3>
+          </div>
+          <div class="card-body" id="amplifyBody"></div>
+        </div>
+
+        <!-- Results -->
+        <div class="log-card" id="cardResults">
+          <div class="card-header">
+            <span class="step-badge s5">Step 5</span>
+            <h3>🔭 Detection & Results</h3>
+          </div>
+          <div class="card-body" id="resultsBody"></div>
+        </div>
+
+        <!-- Timing -->
+        <div class="log-card" id="cardTiming">
+          <div class="card-header">
+            <h3>⏱ Pipeline Timing</h3>
+          </div>
+          <div class="card-body" id="timingBody"></div>
+        </div>
+
+        <!-- Comparative Benchmark -->
+        <div class="log-card hidden" id="cardBenchmark">
+          <div class="card-header">
+            <span class="step-badge bench-badge">⚗ BENCHMARK</span>
+            <h3>DNA Computing vs Classical DPLL/CDCL SAT Solver</h3>
+          </div>
+          <div class="card-body" id="benchmarkBody">
+            <div class="bench-running hidden" id="benchRunning">
+              <div class="bench-spinner"></div>
+              <span>Running DPLL solver…</span>
+            </div>
+            <div id="benchResults"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!--  FOOTER                                                         -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <footer class="footer">
+    <div class="footer-dna">ATCGATCGATCGATCG</div>
+    <p>DNA String Matcher · Theory of Automata · Adleman (1994) Model</p>
+    <p class="footer-refs">
+      References: Adleman 1994 · Lipton 1995 · Yin 2021 · Schmidt 2004 · Zhu 2022
+    </p>
+  </footer>
+
+  <script src="dna_simulator.js"></script>
+</body>
+</html>
